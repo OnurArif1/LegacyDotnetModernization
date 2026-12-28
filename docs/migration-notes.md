@@ -65,8 +65,12 @@ page it has not seen. EF Core sends parameters. EF6 can do the same with `Skip((
 about 1,300 cached plans but did not make the pages faster.
 
 The shape of the order list query mattered more. EF Core picks the page first and then counts the items of those 20
-orders. EF6 also counts the items of every order it skips, so pages far into the list get slow. See
-[benchmarks.md](benchmarks.md#pages-far-into-the-list).
+orders. EF6 also counted the items of every order it skipped, so pages far into the list were slow. The legacy query now
+picks the page first as well, which made it about 2.5 times as fast across the whole list. That gain did not need a
+migration.
+
+Parameters have a cost too: SQL Server reuses one plan for every page, and chooses it for the page requested first. That
+plan can be a poor fit for the others. See [benchmarks.md](benchmarks.md#improving-the-legacy-order-list).
 
 ### Dates
 

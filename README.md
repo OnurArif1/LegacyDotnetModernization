@@ -31,7 +31,8 @@ Median of five runs on one laptop with 16 simultaneous users:
 | Order list | 1,419 | 2,279 | 10.7 ms | 6.6 ms |
 | Product search | 282 | 332 | 52.2 ms | 46.5 ms |
 
-The legacy application returns finished HTML and the API returns JSON, so the two do not do identical work. Read
+The legacy application returns finished HTML and the API returns JSON, so the two do not do identical work. Not every gain
+needs a migration either: changing one legacy query made its order list about 2.5 times as fast across all pages. Read
 [docs/benchmarks.md](docs/benchmarks.md) for the method, the limits and all results before quoting these numbers.
 
 ## Documentation

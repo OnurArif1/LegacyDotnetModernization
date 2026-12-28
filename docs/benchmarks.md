@@ -1,7 +1,8 @@
 # Benchmarks
 
 Measured on 28 December 2026. In short: the modern application answered the product and order lists 1.6 to 2.6 times as
-fast as the legacy one. Search improved only by 11 to 18 percent.
+fast as the legacy one. Search improved only by 11 to 18 percent. On pages far into the order list, a better query in the
+legacy application closed most of the gap without any migration.
 
 These numbers compare two complete applications, not two versions of .NET. See [Limits](#limits) before quoting them.
 
@@ -32,7 +33,8 @@ rows per page. Every response was checked, and none failed.
 | Product search | Legacy | 282 | 52.2 ms | 90.0 ms | 7.9 kB |
 | | Modern | 332 | 46.5 ms | 78.4 ms | 2.2 kB |
 
-All 60 runs are in [benchmark-results.csv](benchmark-results.csv).
+All 60 runs are in [benchmark-results.csv](benchmark-results.csv). They were made before the legacy order list was improved,
+which is described [below](#improving-the-legacy-order-list). On these first pages the improvement changes little.
 
 ## Pages far into the list
 
@@ -55,13 +57,37 @@ this measurement shows the memory cost and not the cost of compiling.
 **The order list.** The modern application is about 2.7 times as fast here because of the query that EF Core writes. It
 picks the 20 orders first and then counts their items. EF6 counts items inside the paged query, so SQL Server also
 counts them for every order it skips. On page 601 the execution plans show 12,020 counts for EF6 and 20 for EF Core.
-Picking the page first in the legacy query should give the same benefit without a migration, but this was not measured.
+The next section applies the same idea to the legacy application.
 
 Six runs with 16 users in the second session, three per application, reached only about half of the usual speed, probably
 because something else was using the laptop. They are kept in the file and in the medians above, which makes the two
 right-hand columns slightly too low.
 
 Raw results: [as it is](benchmark-paging-original.csv) and [with parameters](benchmark-paging-parameterized.csv).
+
+### Improving the legacy order list
+
+The legacy query was then changed to pick the page first, like EF Core does. The pages it returns are the same. Requests
+per second, with the modern application measured again in the same session as a control:
+
+| Pages | Users | Legacy before | Legacy after | Modern, first session | Modern, second session |
+|---|---:|---:|---:|---:|---:|
+| First ten | 1 | 154 | 168 | 271 | 259 |
+| First ten | 16 | 1,419 | 1,479 | 2,279 | 2,316 |
+| Whole list | 1 | 25 | 60 | 60 | 80 |
+| Whole list | 16 | 196 | 508 | 523 | 406 |
+
+Across the whole list the legacy application became about 2.5 times as fast. On the first ten pages there is little to
+skip, so the change is small and the modern application stays about 1.5 times as fast.
+
+**Do not read the last row as "legacy is faster".** The modern application did not change between the two sessions, but
+its result did. It sends the page position as a parameter, so SQL Server reuses one plan for all pages, and chooses it for
+the page that happens to be requested first. In the second session that was page 8. The plan suited the first pages and
+read far more data on later ones: 4,870 pages of data per query on average, compared with 363 in an earlier session. The
+legacy application writes the position into the SQL text, so it gets a separate plan for every page. That uses more
+memory, but avoids this problem.
+
+Raw results: [benchmark-orders-fixed.csv](benchmark-orders-fixed.csv).
 
 ## Method
 
@@ -102,9 +128,16 @@ This **resets both databases** and overwrites `docs/benchmark-results.csv`. Use 
 For the pages far into the list:
 
 ```powershell
-.\scripts\benchmark.ps1 -Scenarios products-any-page, orders-any-page -Output docs\benchmark-paging-original.csv
+.\scripts\benchmark.ps1 -Scenarios products-any-page, orders-any-page -Output docs\benchmark-paging.csv
 ```
 
-For the version with parameters, copy the repository, change `Skip` and `Take` in the copy of `PagedList.cs` to
-`Skip(() => skip).Take(() => pageSize)` with `using System.Data.Entity;`, build it, and pass its `StockOrders.Web`
-folder as `-LegacyPath`.
+This measures the improved legacy application. For the original one, check out commit `e7253f0` in a separate folder, copy
+`legacy/StockOrders.Web/connectionStrings.config` into it, build it, and pass its `StockOrders.Web` folder as
+`-LegacyPath`. For the version with parameters, also change `Skip` and `Take` in `PagedList.cs` of that copy to
+`Skip(() => skip).Take(() => pageSize)` and add `using System.Data.Entity;`.
+
+For the improved order list:
+
+```powershell
+.\scripts\benchmark.ps1 -Scenarios orders, orders-any-page -Output docs\benchmark-orders-fixed.csv
+```

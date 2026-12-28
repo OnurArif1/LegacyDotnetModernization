@@ -23,19 +23,25 @@ namespace StockOrders.Web.Services
         public PagedList<OrderListItem> GetPage(int page, int pageSize)
         {
             var query = _db.Orders.AsNoTracking()
-                .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
-                .Select(o => new OrderListItem
-                {
-                    Id = o.Id,
-                    CustomerName = o.CustomerName,
-                    Status = o.Status,
-                    TotalAmount = o.TotalAmount,
-                    CreatedAt = o.CreatedAt,
-                    CreatedBy = o.CreatedBy.DisplayName,
-                    ItemCount = o.Items.Count()
-                });
+                .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id);
 
-            return PagedList<OrderListItem>.Create(query, page, pageSize);
+            // The second sort keeps the order of the page after the join with users.
+            return PagedList<OrderListItem>.Create(
+                query,
+                orders => orders
+                    .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
+                    .Select(o => new OrderListItem
+                    {
+                        Id = o.Id,
+                        CustomerName = o.CustomerName,
+                        Status = o.Status,
+                        TotalAmount = o.TotalAmount,
+                        CreatedAt = o.CreatedAt,
+                        CreatedBy = o.CreatedBy.DisplayName,
+                        ItemCount = o.Items.Count()
+                    }),
+                page,
+                pageSize);
         }
 
         public Order GetDetails(int id)

@@ -1,12 +1,14 @@
 # Stock Orders: from .NET Framework 4.8 to .NET 10 and Vue 3
 
+[![CI](https://github.com/OnurArif1/LegacyDotnetModernization/actions/workflows/ci.yml/badge.svg)](https://github.com/OnurArif1/LegacyDotnetModernization/actions/workflows/ci.yml)
+
 The same small stock and order application, built twice:
 
 - [`/legacy`](legacy) is an ASP.NET MVC 5 application on .NET Framework 4.8, with Entity Framework 6, Razor and jQuery.
 - [`/modern`](modern) is an ASP.NET Core API on .NET 10 with EF Core, and a Vue 3 and TypeScript front end.
 
 Both have the same features, business rules and database schema, so they can be compared directly. The legacy
-application was written for this repository in the style of its time. All data is fictional.
+application was written for this repository in the style of its time. All data is fictional. Built with AI-assisted tools.
 
 | Legacy | Modern |
 |---|---|

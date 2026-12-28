@@ -55,6 +55,19 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// The published Vue app lives in wwwroot. During development Vite serves it instead.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // Vite puts a content hash in the names of files under /assets.
+        var isHashed = context.Context.Request.Path.StartsWithSegments("/assets");
+        context.Context.Response.Headers.CacheControl = isHashed ? "public, max-age=31536000, immutable" : "no-cache";
+        context.Context.Response.Headers.XContentTypeOptions = "nosniff";
+    }
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<CsrfMiddleware>();
@@ -64,5 +77,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+// Unknown API routes stay 404. Every other path belongs to the Vue router.
+app.MapFallback("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.Run();

@@ -1,0 +1,18 @@
+@model IPagedList
+@{
+    var search = (string)ViewBag.Search;
+}
+<p class="text-muted">@Model.TotalCount.ToString("N0") records, page @Model.Page of @Model.TotalPages</p>
+@if (Model.TotalPages > 1)
+{
+    <ul class="pager">
+        @if (Model.Page > 1)
+        {
+            <li class="previous">@Html.ActionLink("Previous", "Index", new { search, page = Model.Page - 1 })</li>
+        }
+        @if (Model.Page < Model.TotalPages)
+        {
+            <li class="next">@Html.ActionLink("Next", "Index", new { search, page = Model.Page + 1 })</li>
+        }
+    </ul>
+}

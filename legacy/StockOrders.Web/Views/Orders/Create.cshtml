@@ -1,0 +1,52 @@
+@model OrderForm
+@{
+    ViewBag.Title = "New order";
+}
+<h2>New order</h2>
+@using (Html.BeginForm("Create", "Orders", FormMethod.Post, new { id = "order-form", data_lookup_url = Url.Action("Lookup", "Products") }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    <div class="form-group">
+        @Html.LabelFor(m => m.CustomerName)
+        @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control" })
+    </div>
+    <div class="form-group product-search">
+        <label for="product-search">Add product</label>
+        <input type="text" id="product-search" class="form-control" placeholder="Type a name or SKU" autocomplete="off" />
+        <div id="product-results" class="list-group"></div>
+    </div>
+    <table class="table" id="order-lines">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th class="quantity">Quantity</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Lines != null)
+            {
+                for (var i = 0; i < Model.Lines.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @Model.Lines[i].ProductName
+                            <input type="hidden" data-field="ProductId" name="Lines[@i].ProductId" value="@Model.Lines[i].ProductId" />
+                            <input type="hidden" data-field="ProductName" name="Lines[@i].ProductName" value="@Model.Lines[i].ProductName" />
+                        </td>
+                        <td>
+                            <input type="number" min="1" max="10000" required class="form-control" aria-label="Quantity" data-field="Quantity" name="Lines[@i].Quantity" value="@Model.Lines[i].Quantity" />
+                        </td>
+                        <td class="text-right"><button type="button" class="btn btn-link remove-line">Remove</button></td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Create order</button>
+    @Html.ActionLink("Back to list", "Index", null, new { @class = "btn btn-link" })
+}
+@section scripts {
+    @Scripts.Render("~/bundles/order-create")
+}

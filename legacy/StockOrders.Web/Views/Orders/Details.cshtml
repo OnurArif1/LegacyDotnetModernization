@@ -1,0 +1,67 @@
+@model Order
+@{
+    ViewBag.Title = "Order #" + Model.Id;
+}
+<h2>Order #@Model.Id @Html.Partial("_Status", Model.Status)</h2>
+<dl class="dl-horizontal">
+    <dt>Customer</dt>
+    <dd>@Model.CustomerName</dd>
+    <dt>Created (UTC)</dt>
+    <dd>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") by @Model.CreatedBy.DisplayName</dd>
+    @if (Model.Status == OrderStatus.Cancelled)
+    {
+        <dt>Cancelled (UTC)</dt>
+        <dd>@Model.CancelledAt.Value.ToString("yyyy-MM-dd HH:mm") by @Model.CancelledBy.DisplayName</dd>
+    }
+</dl>
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th class="text-right">Quantity</th>
+                <th class="text-right">Unit price</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items.OrderBy(i => i.Id))
+            {
+                <tr>
+                    <td>@item.Product.Sku</td>
+                    <td>@item.Product.Name</td>
+                    <td class="text-right">@item.Quantity</td>
+                    <td class="text-right">@item.UnitPrice.ToString("N2")</td>
+                    <td class="text-right">@((item.Quantity * item.UnitPrice).ToString("N2"))</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" class="text-right">Order total</th>
+                <th class="text-right">@Model.TotalAmount.ToString("N2")</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+@if (Model.Status == OrderStatus.Active)
+{
+    using (Html.BeginForm("Cancel", "Orders", new { id = Model.Id }, FormMethod.Post, new { id = "cancel-form" }))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">Cancel order</button>
+        @Html.ActionLink("Back to list", "Index", null, new { @class = "btn btn-link" })
+    }
+}
+else
+{
+    @Html.ActionLink("Back to list", "Index", null, new { @class = "btn btn-default" })
+}
+@section scripts {
+    <script>
+        $('#cancel-form').on('submit', function () {
+            return confirm('Cancel this order and return its items to stock?');
+        });
+    </script>
+}

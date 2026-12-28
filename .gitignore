@@ -1,0 +1,26 @@
+# Secrets and machine-specific configuration
+.env
+connectionStrings.config
+appsettings.Local.json
+
+# Locally downloaded tools (IIS Express, nuget.exe, Node.js)
+.tools/
+
+# .NET
+bin/
+obj/
+/legacy/packages/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+*.DotSettings.user
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log

@@ -1,0 +1,9 @@
+@model ProductForm
+@{
+    ViewBag.Title = "Edit product";
+}
+<h2>Edit product</h2>
+@Html.Partial("_Form", Model)
+@section scripts {
+    @Scripts.Render("~/bundles/validation")
+}

@@ -1,0 +1,45 @@
+@model PagedList<OrderListItem>
+@{
+    ViewBag.Title = "Orders";
+}
+<h2>Orders</h2>
+<div class="toolbar">
+    @Html.ActionLink("New order", "Create", null, new { @class = "btn btn-primary" })
+</div>
+@if (Model.Items.Count == 0)
+{
+    <p>No orders yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Created (UTC)</th>
+                    <th>Created by</th>
+                    <th class="text-right">Lines</th>
+                    <th class="text-right">Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Items)
+                {
+                    <tr>
+                        <td>@Html.ActionLink("#" + order.Id, "Details", new { id = order.Id })</td>
+                        <td>@order.CustomerName</td>
+                        <td>@order.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@order.CreatedBy</td>
+                        <td class="text-right">@order.ItemCount</td>
+                        <td class="text-right">@order.TotalAmount.ToString("N2")</td>
+                        <td>@Html.Partial("_Status", order.Status)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Partial("_Pager", Model)
+}

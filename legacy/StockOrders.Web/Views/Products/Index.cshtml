@@ -1,0 +1,58 @@
+@model PagedList<ProductListItem>
+@{
+    ViewBag.Title = "Products";
+    var isAdmin = User.IsInRole(UserRoles.Admin);
+}
+<h2>Products</h2>
+<div class="toolbar">
+    @using (Html.BeginForm("Index", "Products", FormMethod.Get, new { @class = "form-inline" }))
+    {
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Name or SKU" aria-label="Search products" />
+        <button type="submit" class="btn btn-default">Search</button>
+    }
+    @if (isAdmin)
+    {
+        @Html.ActionLink("Add product", "Create", null, new { @class = "btn btn-primary" })
+    }
+</div>
+@if (Model.Items.Count == 0)
+{
+    <p>No products found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th class="text-right">Unit price</th>
+                    <th class="text-right">Stock</th>
+                    @if (isAdmin)
+                    {
+                        <th></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Items)
+                {
+                    <tr>
+                        <td>@product.Sku</td>
+                        <td>@product.Name</td>
+                        <td>@product.Category</td>
+                        <td class="text-right">@product.UnitPrice.ToString("N2")</td>
+                        <td class="text-right">@product.StockQuantity</td>
+                        @if (isAdmin)
+                        {
+                            <td class="text-right">@Html.ActionLink("Edit", "Edit", new { id = product.Id })</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Partial("_Pager", Model)
+}

@@ -1,0 +1,9 @@
+body { padding-top: 60px; padding-bottom: 20px; }
+.user-name { color: #ddd; margin-right: 10px; }
+.toolbar { margin-bottom: 15px; }
+.toolbar form { display: inline-block; margin-right: 10px; }
+.login-form { max-width: 340px; margin: 40px auto; }
+.form-group .form-control { max-width: 420px; }
+.login-form .form-control { max-width: none; }
+.product-search { max-width: 420px; }
+#order-lines .quantity { width: 140px; }

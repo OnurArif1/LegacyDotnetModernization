@@ -95,12 +95,17 @@ finally {
     Pop-Location
 }
 
-$connection = "Server=127.0.0.1,14333;Database=StockOrdersLegacy;User Id=stockorders_app;Password=$($settings.APP_DB_PASSWORD);TrustServerCertificate=True"
+function Get-ConnectionString([string]$Database) {
+    return "Server=127.0.0.1,14333;Database=$Database;User Id=stockorders_app;Password=$($settings.APP_DB_PASSWORD);TrustServerCertificate=True"
+}
 @"
 <?xml version="1.0" encoding="utf-8"?>
 <connectionStrings>
-  <add name="StockOrders" connectionString="$connection" providerName="System.Data.SqlClient" />
+  <add name="StockOrders" connectionString="$(Get-ConnectionString 'StockOrdersLegacy')" providerName="System.Data.SqlClient" />
 </connectionStrings>
 "@ | Set-Content (Join-Path $root 'legacy\StockOrders.Web\connectionStrings.config') -Encoding utf8
+
+@{ ConnectionStrings = @{ StockOrders = Get-ConnectionString 'StockOrdersModern' } } | ConvertTo-Json |
+    Set-Content (Join-Path $root 'modern\api\appsettings.Local.json') -Encoding ascii
 
 Write-Host 'Done. Demo users are "admin" and "staff"; their passwords are in .env.'
